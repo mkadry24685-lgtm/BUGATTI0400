@@ -3,6 +3,10 @@
   "version": "1.0.0",
   "scripts": {
     "start": "node generate-config.js && node server.js",
+    "build": "node generate-config.js",
     "postinstall": "node generate-config.js"
+  },
+  "dependencies": {
+    "mongodb": "^7.7.0"
   }
 }
