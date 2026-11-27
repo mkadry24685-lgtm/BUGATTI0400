@@ -597,27 +597,27 @@ const server = http.createServer(async (req, res) => {
     });
 });
 
+if (db) {
+  db.connectDB().then(() => {
+    return db.migrateFromSupabaseIfNeeded();
+  }).catch(err => {
+    console.error('[Startup] Supabase initialization error:', err.message);
+  });
+}
+
 if (typeof module !== 'undefined' && typeof require !== 'undefined' && require.main === module) {
-    if (db) {
-        db.connectDB().then(() => {
-            return db.migrateFromSupabaseIfNeeded();
-        }).catch(err => {
-            console.error('[Startup] Supabase initialization error:', err.message);
-        });
-    }
-    server.listen(PORT, '0.0.0.0', () => {
-        console.log(`Server listening on http://localhost:${PORT}`);
-    });
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server listening on http://localhost:${PORT}`);
+  });
 } else if (typeof module === 'undefined') {
-    server.listen(PORT, '0.0.0.0', () => {});
+  server.listen(PORT, '0.0.0.0', () => {});
 }
 
 if (typeof module !== 'undefined') {
-    module.exports = {
-        server,
-        signSession,
-        verifySession,
-        parseCookies,
-        PROTECTED_FILES
-    };
+  server.server = server;
+  server.signSession = signSession;
+  server.verifySession = verifySession;
+  server.parseCookies = parseCookies;
+  server.PROTECTED_FILES = PROTECTED_FILES;
+  module.exports = server;
 }
